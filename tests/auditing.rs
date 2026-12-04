@@ -57,6 +57,8 @@ impl Auditable for ArticleExcludes {
     }
 }
 
+laravel::db::migrations!(fn migrations = "tests/database/migrations");
+
 fn configure(config: impl Fn(&mut AuditConfig) + Send + Sync + 'static) -> laravel::foundation::ApplicationBuilder {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
@@ -77,7 +79,7 @@ fn configure(config: impl Fn(&mut AuditConfig) + Send + Sync + 'static) -> larav
                 });
             });
         })
-        .with_migrations(laravel::db::migrations!("tests/database/migrations"))
+        .with_migrations(migrations())
         .refresh_database()
 }
 

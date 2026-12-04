@@ -14,7 +14,7 @@
 - [Settings](#settings)
 - [Testing](#testing)
 - [Differences from PHP](#differences-from-php)
-- [Not yet ported (planned for 0.2)](#not-yet-ported-planned-for-02)
+- [Not yet ported (planned for a later release)](#not-yet-ported-planned-for-a-later-release)
 - [License](#license)
 
 ## Installation
@@ -156,7 +156,7 @@ cargo test --all-features
 - `AttributeModifier::Custom` takes a function instead of a redactor or encoder class.
 - `disable_auditing`, `enable_auditing` and `without_auditing` apply to the current request, job or command, since a Rust server handles many requests in one process; in PHP they're static for the process.
 
-## Not yet ported (planned for 0.2)
+## Not yet ported (planned for a later release)
 
 - `transitionTo` (setting a model's attributes back to an audit's values).
 - The `restored` and `retrieved` events: Laravel Rust has no soft deletes or retrieved events.
