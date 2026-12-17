@@ -4,7 +4,11 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
-- Supports laravel-rust 0.4: the requirement is now `>=0.3, <1`. Applications on laravel-rust 0.3 keep working.
+## 0.4.0 — 2026-12-17
+
+- Requires laravel-rust 0.4 (no code changes; thanks @MElkmeshi, #3). Applications on laravel-rust 0.3 stay on the previous release.
+- Attributes of type `laravel::str::Ulid` are now recorded in lowercase in `old_values` and `new_values`, as laravel-rust 0.4 displays and serializes ULIDs in lowercase. Audits recorded before keep their uppercase values; no migration is needed, since `auditable_id` and `user_id` are integer keys. If your application searches `old_values` or `new_values` for a ULID, compare case-insensitively or lowercase the old audits.
+- Dependencies updated (`cargo update`): tokio 1.54.2, indexmap 2.15.0 (#2), rustls 0.23.49 and others.
 
 ## 0.3.0 — 2026-12-09
 
