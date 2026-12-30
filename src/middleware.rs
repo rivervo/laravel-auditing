@@ -33,7 +33,7 @@ pub struct AuditingMiddleware {
 impl Middleware for AuditingMiddleware {
     async fn handle(&self, request: Request, next: Next) -> laravel::Result<Response> {
         let url = request.full_url();
-        let ip_address = request.ip().to_string();
+        let ip_address = request.ip();
         let user_agent = request.header("user-agent").map(str::to_owned);
         let (mut parts, body) = request.into_http().into_parts();
         let user = match self.resolve_user {

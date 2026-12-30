@@ -112,7 +112,7 @@ async fn it_will_audit_models_when_created_updated_and_deleted(_app: Application
     assert_eq!(new["published"], json!(false));
     assert!(!new.contains_key("created_at"));
     assert_eq!(created.get_tags(), ["news", "featured"]);
-    assert_eq!(created.ip_address.as_deref(), Some("127.0.0.1"));
+    assert_eq!(created.ip_address, Some("127.0.0.1".parse().unwrap()));
 
     update!(article { title: "Audit Models" }).await?;
     let updated = Audit::of(&article).get().await?.pop().expect("an update audit");

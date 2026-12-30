@@ -1,5 +1,7 @@
 //! `Auditable`: the PHP package's trait, observer and auditor.
 
+use std::net::{IpAddr, Ipv4Addr};
+
 use base64::Engine as _;
 use laravel::db::Value;
 use laravel::event::Event;
@@ -82,7 +84,7 @@ pub struct PendingAudit {
     /// `url`.
     pub url: Option<String>,
     /// `ip_address`.
-    pub ip_address: Option<String>,
+    pub ip_address: Option<IpAddr>,
     /// `user_agent`.
     pub user_agent: Option<String>,
 }
@@ -147,11 +149,11 @@ pub trait Auditable: Model + Serialize {
 
 /// What a request tells an audit: the user, URL, IP address and user agent. The
 /// [`AuditingMiddleware`](crate::AuditingMiddleware) stores it for the request.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct RequestInfo {
     pub user: Option<(String, i64)>,
     pub url: String,
-    pub ip_address: String,
+    pub ip_address: IpAddr,
     pub user_agent: Option<String>,
 }
 
@@ -369,7 +371,7 @@ pub async fn audit<M: Auditable>(
     let request = request.unwrap_or_else(|| RequestInfo {
         user: None,
         url: std::env::args().collect::<Vec<_>>().join(" "),
-        ip_address: "127.0.0.1".to_owned(),
+        ip_address: IpAddr::V4(Ipv4Addr::LOCALHOST),
         user_agent: None,
     });
     let tags = model.generate_tags().join(",");
@@ -398,7 +400,7 @@ pub async fn audit<M: Auditable>(
         old_values: Some(php_json(&json(&pending.old_values))),
         new_values: Some(php_json(&json(&pending.new_values))),
         url: pending.url.clone(),
-        ip_address: pending.ip_address.clone(),
+        ip_address: pending.ip_address,
         user_agent: pending.user_agent.clone(),
         tags: pending.tags.clone(),
     })

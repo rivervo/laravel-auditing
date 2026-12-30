@@ -1,5 +1,7 @@
 //! `Audit`: the PHP package's model.
 
+use std::net::IpAddr;
+
 use indexmap::IndexMap;
 use laravel::db::Builder;
 use laravel::model::{Model, model};
@@ -27,8 +29,8 @@ pub struct Audit {
     pub new_values: Option<String>,
     /// The URL of the request, or the command line.
     pub url: Option<String>,
-    /// The client's IP address.
-    pub ip_address: Option<String>,
+    /// The client's IP address. PostgreSQL stores it as `inet`, as the PHP package's migration does.
+    pub ip_address: Option<IpAddr>,
     /// The client's user agent.
     pub user_agent: Option<String>,
     /// The tags, joined with commas.
@@ -87,7 +89,10 @@ impl Audit {
         metadata.insert("audit_updated_at".to_owned(), date(self.updated_at));
         metadata.insert("user_id".to_owned(), self.user_id.into());
         metadata.insert("user_type".to_owned(), self.user_type.clone().into());
-        metadata.insert("audit_ip_address".to_owned(), self.ip_address.clone().into());
+        metadata.insert(
+            "audit_ip_address".to_owned(),
+            self.ip_address.map(|ip| ip.to_string()).into(),
+        );
         metadata.insert("audit_user_agent".to_owned(), self.user_agent.clone().into());
         metadata.insert("audit_url".to_owned(), self.url.clone().into());
         metadata
